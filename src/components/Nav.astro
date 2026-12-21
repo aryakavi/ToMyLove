@@ -1,0 +1,86 @@
+---
+interface Props {
+  active?: 'home' | 'galeri';
+}
+
+const { active } = Astro.props;
+
+const items = [
+  { key: 'home', href: '/home', label: 'Beranda' },
+  { key: 'galeri', href: '/galeri', label: 'Galeri' },
+] as const;
+---
+
+<nav class="nav" aria-label="Navigasi utama">
+  <ul>
+    {
+      items.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class:list={['nav-link hand', { current: active === item.key }]}
+            aria-current={active === item.key ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .nav {
+    position: fixed;
+    left: 50%;
+    bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    transform: translateX(-50%);
+    padding: 0.3rem;
+    background: rgba(255, 253, 248, 0.86);
+    backdrop-filter: blur(10px) saturate(1.1);
+    border: 1px solid rgba(110, 127, 82, 0.22);
+    border-radius: 999px;
+    box-shadow: var(--shadow-soft);
+    animation: nav-in 620ms 300ms var(--ease) both;
+  }
+
+  ul {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    list-style: none;
+  }
+
+  .nav-link {
+    display: block;
+    padding: 0.4rem 1.05rem;
+    border-radius: 999px;
+    font-size: 1.3rem;
+    line-height: 1.2;
+    color: var(--olive-deep);
+    transition:
+      background-color 280ms var(--ease),
+      color 280ms var(--ease);
+  }
+
+  .nav-link:hover {
+    background: rgba(157, 171, 138, 0.18);
+  }
+
+  .nav-link.current {
+    background: var(--cream-deep);
+    color: var(--ink);
+  }
+
+  @keyframes nav-in {
+    from {
+      opacity: 0;
+      transform: translateX(-50%) translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  }
+</style>

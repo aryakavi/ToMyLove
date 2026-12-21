@@ -1,0 +1,209 @@
+---
+import type { Photo } from '../data/photos';
+
+interface Props {
+  photo: Photo;
+  /** 0-based position, drives the reveal stagger */
+  index?: number;
+  /** adds a full-card click target that emits data-pol-* attributes */
+  interactive?: boolean;
+  /** smaller caption + tighter frame */
+  compact?: boolean;
+}
+
+const { photo, index = 0, interactive = false, compact = false } = Astro.props;
+
+/** inline so the fill survives being cloned into the lightbox */
+const gradients: Record<Photo['tone'], string> = {
+  sage: 'linear-gradient(155deg, #e7e6d2 0%, #c8d2b8 55%, #aebf9e 100%)',
+  blush: 'linear-gradient(155deg, #f8ebe6 0%, #e9c8c4 55%, #d8a8a4 100%)',
+  sky: 'linear-gradient(155deg, #eaf1f5 0%, #c9dced 55%, #a8c7dd 100%)',
+};
+---
+
+<figure
+  class:list={['polaroid', { compact }]}
+  style={`--r:${photo.rotate}deg; --i:${index}`}
+  data-tone={photo.tone}
+>
+  <span class="tape" aria-hidden="true"></span>
+
+  <div class="pol-photo">
+    {
+      photo.src ? (
+        <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+      ) : (
+        <div
+          class="pol-blank"
+          data-tone={photo.tone}
+          style={`background:${gradients[photo.tone]}`}
+          role="img"
+          aria-label={`Tempat untuk foto: ${photo.alt}`}
+        >
+          <svg viewBox="0 0 32 32" class="blank-heart" aria-hidden="true">
+            <path d="M16 24.5s-7.2-4.6-7.2-9.4a4.1 4.1 0 0 1 7.2-2.7 4.1 4.1 0 0 1 7.2 2.7c0 4.8-7.2 9.4-7.2 9.4Z" />
+          </svg>
+          <span class="blank-text hand">foto kita</span>
+        </div>
+      )
+    }
+  </div>
+
+  <figcaption class="pol-cap hand">{photo.caption}</figcaption>
+
+  {
+    interactive && (
+      <button
+        type="button"
+        class="pol-hit"
+        data-pol-id={photo.id}
+        data-pol-caption={photo.caption}
+        data-pol-date={photo.date}
+        data-pol-src={photo.src ?? ''}
+        aria-label={`Perbesar foto: ${photo.caption}`}
+      />
+    )
+  }
+</figure>
+
+<style>
+  .polaroid {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0.75rem 0.75rem 2.6rem;
+    background: var(--paper-white);
+    border-radius: 2px;
+    box-shadow: var(--shadow-soft);
+    transform: rotate(var(--r));
+    transition:
+      transform 420ms var(--ease),
+      box-shadow 420ms var(--ease);
+  }
+
+  .polaroid:hover {
+    transform: rotate(var(--r)) translateY(-6px) scale(1.015);
+    box-shadow: var(--shadow-lift);
+    z-index: 2;
+  }
+
+  .polaroid.compact {
+    padding: 0.55rem 0.55rem 2.1rem;
+  }
+
+  /* ---------- tape ---------- */
+  .tape {
+    position: absolute;
+    top: -0.6rem;
+    left: 50%;
+    width: 4.6rem;
+    height: 1.5rem;
+    transform: translateX(-50%) rotate(-1.6deg);
+    background: var(--tape);
+    box-shadow: 0 1px 3px rgba(55, 52, 44, 0.1);
+    clip-path: polygon(
+      3% 0%,
+      97% 2%,
+      100% 24%,
+      96% 50%,
+      100% 76%,
+      97% 100%,
+      3% 98%,
+      0% 72%,
+      4% 48%,
+      0% 22%
+    );
+    pointer-events: none;
+  }
+
+  .polaroid[data-tone='sage'] .tape {
+    background: var(--tape-green);
+  }
+
+  /* ---------- photo area ---------- */
+  .pol-photo {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--cream-deep);
+    border-radius: 1px;
+  }
+
+  .pol-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pol-blank {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.55rem;
+    color: var(--olive-deep);
+  }
+
+  .blank-heart {
+    width: 1.7rem;
+    opacity: 0.5;
+  }
+
+  .blank-heart path {
+    fill: currentColor;
+  }
+
+  .blank-text {
+    font-size: 1.15rem;
+    opacity: 0.75;
+    letter-spacing: 0.02em;
+  }
+
+  /* ---------- caption ---------- */
+  .pol-cap {
+    margin-top: 0.6rem;
+    font-size: 1.25rem;
+    line-height: 1.1;
+    color: var(--ink);
+    text-align: center;
+    padding-inline: 0.25rem;
+  }
+
+  .compact .pol-cap {
+    font-size: 1.05rem;
+    margin-top: 0.45rem;
+  }
+
+  /* ---------- click target ---------- */
+  .pol-hit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    background: transparent;
+  }
+
+  .pol-hit:focus-visible {
+    outline: 2px solid var(--sky-deep);
+    outline-offset: 4px;
+    border-radius: 3px;
+  }
+
+  /* subtle wash on hover so the card reads as pressable */
+  .pol-hit::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 2px;
+    background: var(--paper-white);
+    opacity: 0;
+    transition: opacity 300ms var(--ease);
+  }
+
+  .pol-hit:hover::after {
+    opacity: 0.07;
+  }
+</style>

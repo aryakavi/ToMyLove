@@ -1,3 +1,47 @@
+/* =========================================================
+   Untukmu — global styles
+   Tokens first, then reset, then shared utilities.
+   Palette rationale lives in PLAN.md §3.
+   ========================================================= */
+
+/* ---------- tokens ---------- */
+:root {
+  /* ground */
+  --cream: #fff8f0;
+  --cream-deep: #f6ead9;
+  --paper-white: #fffdf8;
+
+  /* army green — structure */
+  --olive: #6e7f52;
+  --olive-deep: #4f5d3a;
+  --sage: #9dab8a;
+
+  /* blush — affection, decoration only */
+  --rose: #d99a9a;
+  --rose-deep: #b8706f;
+  --rose-soft: #f3dcd8;
+
+  /* sky — the cool accent, once per screen */
+  --sky: #8fb6d4;
+  --sky-deep: #4a7a9e;
+
+  /* ink */
+  --ink: #37342c;
+  --ink-soft: #6a6659;
+
+  /* effects */
+  --tape: rgba(217, 154, 154, 0.34);
+  --tape-green: rgba(157, 171, 138, 0.4);
+  --shadow-soft: 0 12px 28px -18px rgba(55, 52, 44, 0.55);
+  --shadow-lift: 0 22px 40px -26px rgba(55, 52, 44, 0.6);
+
+  --radius: 6px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-hand: 'Caveat', 'Segoe Script', cursive;
+  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+}
+
 /* ---------- reset ---------- */
 *,
 *::before,
@@ -11,39 +55,8 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
-img,
-svg {
-  display: block;
-  max-width: 100%;
-}
-
-button,
-a {
-  font: inherit;
-  color: inherit;
-}
-
-/* ---------- tokens ---------- */
-:root {
-  --cream: #fff8f0;
-  --cream-deep: #f6ead9;
-  --rose: #d99a9a;
-  --rose-deep: #b87575;
-  --sage: #a8b5a0;
-  --ink: #3a3230;
-  --ink-soft: #6b5f5b;
-  --tape: rgba(217, 154, 154, 0.35);
-
-  --font-hand: 'Caveat', 'Segoe Script', cursive;
-  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
-
-  --shadow-soft: 0 12px 28px -18px rgba(58, 50, 48, 0.55);
-  --radius: 6px;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* ---------- base ---------- */
 body {
+  min-height: 100vh;
   min-height: 100dvh;
   background-color: var(--cream);
   color: var(--ink);
@@ -54,14 +67,33 @@ body {
   overflow-x: hidden;
 }
 
-/* faint paper grain, no image request */
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+a,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* faint paper grain, no network request */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.35;
+  opacity: 0.32;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
 }
 
@@ -77,6 +109,7 @@ a {
   text-decoration: none;
 }
 
+/* ---------- utilities ---------- */
 .hand {
   font-family: var(--font-hand);
   font-weight: 600;
@@ -89,6 +122,13 @@ a {
   margin-inline: auto;
 }
 
+.label {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--olive-deep);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -98,8 +138,28 @@ a {
   white-space: nowrap;
 }
 
-/* ---------- shared motion ---------- */
-/* gentle cross-page fade, driven by <ClientRouter /> */
+:focus-visible {
+  outline: 2px solid var(--sky-deep);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* scroll reveal — add .reveal, observer adds .is-in */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 600ms var(--ease),
+    transform 600ms var(--ease);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- page transitions ---------- */
 ::view-transition-old(root) {
   animation: 220ms ease-out both vt-out;
 }
@@ -122,6 +182,7 @@ a {
   }
 }
 
+/* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -130,5 +191,10 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
   }
 }
