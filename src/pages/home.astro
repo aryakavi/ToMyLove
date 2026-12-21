@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, daysTogether } from '../data/site';
+
+const days = daysTogether(site.startDate);
+---
+
+<Base title="Hari kita">
+  <main class="home wrap">
+    <p class="kicker hand">hari ke-</p>
+    <h1 class="count">{days.toLocaleString('id-ID')}</h1>
+    <p class="sub">sejak kita jadi <em>kita</em></p>
+
+    <div class="soon">
+      <p class="hand soon-title">masih diisi, ya</p>
+      <p>
+        Galeri foto, garis waktu kenangan, playlist, dan suratnya menyusul di
+        halaman berikutnya.
+      </p>
+    </div>
+
+    <a class="back" href="/">&larr; kembali ke surat</a>
+  </main>
+</Base>
+
+<style>
+  .home {
+    position: relative;
+    z-index: 1;
+    min-height: 100dvh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.5rem;
+    padding: 3rem 1.25rem;
+    text-align: center;
+  }
+
+  .kicker {
+    font-size: 1.4rem;
+    color: var(--rose-deep);
+  }
+
+  .count {
+    font-size: clamp(4.5rem, 3rem + 10vw, 9rem);
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+
+  .sub {
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .soon {
+    margin-top: 2.5rem;
+    max-width: 30rem;
+    padding: 1.5rem 1.75rem;
+    background: #fffdf9;
+    border: 1px solid #ecdfcd;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+    transform: rotate(-0.8deg);
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+
+  .soon-title {
+    margin-bottom: 0.35rem;
+    font-size: 1.45rem;
+    color: var(--ink);
+  }
+
+  .back {
+    margin-top: 2rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+    border-bottom: 1px solid transparent;
+    transition: border-color 200ms ease;
+  }
+
+  .back:hover {
+    border-bottom-color: var(--rose);
+  }
+</style>

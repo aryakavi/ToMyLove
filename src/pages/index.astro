@@ -1,0 +1,174 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+
+<Base>
+  <main class="gate">
+    <p class="eyebrow hand">sebuah surat kecil</p>
+
+    <a class="envelope" href="/home" aria-label={`Buka surat untuk ${site.herName}`}>
+      <svg class="env-svg" viewBox="0 0 380 280" role="img" aria-hidden="true">
+        <!-- envelope body -->
+        <rect x="12" y="70" width="356" height="192" rx="10" class="body" />
+
+        <!-- inside shadow, only visible when flap lifts -->
+        <rect x="12" y="70" width="356" height="192" rx="10" class="lining" />
+
+        <!-- folded flap -->
+        <g class="flap">
+          <path d="M12 72 L190 196 L368 72 L368 70 Q368 60 358 60 L22 60 Q12 60 12 70 Z" class="flap-face" />
+        </g>
+
+        <!-- heart seal -->
+        <g class="seal">
+          <circle cx="190" cy="150" r="26" class="seal-disc" />
+          <path
+            d="M190 162s-13-8.4-13-16.8a7.4 7.4 0 0 1 13-4.5 7.4 7.4 0 0 1 13 4.5c0 8.4-13 16.8-13 16.8Z"
+            class="seal-heart"
+          />
+        </g>
+      </svg>
+
+      <span class="addr hand">untuk {site.herName}</span>
+    </a>
+
+    <p class="hint">tekan suratnya untuk membuka</p>
+  </main>
+</Base>
+
+<style>
+  .gate {
+    position: relative;
+    z-index: 1;
+    min-height: 100dvh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: clamp(1.25rem, 4vw, 2.25rem);
+    padding: 2rem 1.25rem 3rem;
+    text-align: center;
+  }
+
+  .eyebrow {
+    font-size: clamp(1.35rem, 1rem + 1.4vw, 1.9rem);
+    color: var(--rose-deep);
+    letter-spacing: 0.01em;
+  }
+
+  /* ---------- envelope ---------- */
+  .envelope {
+    position: relative;
+    display: block;
+    width: min(86vw, 26rem);
+    perspective: 1000px;
+    animation: rise 900ms var(--ease) both;
+    transition: transform 300ms var(--ease);
+  }
+
+  .envelope:hover,
+  .envelope:focus-visible {
+    transform: translateY(-6px);
+  }
+
+  .envelope:focus-visible {
+    outline: 2px dashed var(--rose-deep);
+    outline-offset: 14px;
+    border-radius: 12px;
+  }
+
+  .env-svg {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 18px 24px rgba(58, 50, 48, 0.18));
+  }
+
+  .body {
+    fill: var(--cream-deep);
+    stroke: #d8c3a9;
+    stroke-width: 2;
+  }
+
+  .lining {
+    fill: #efe0cc;
+  }
+
+  .flap {
+    transform-box: view-box;
+    transform-origin: 190px 62px;
+    transform-style: preserve-3d;
+    transition: transform 700ms var(--ease);
+  }
+
+  .flap-face {
+    fill: #f2e3cf;
+    stroke: #d8c3a9;
+    stroke-width: 2;
+  }
+
+  .envelope:hover .flap,
+  .envelope:focus-visible .flap {
+    transform: rotateX(-158deg);
+  }
+
+  .seal {
+    transform-box: view-box;
+    transform-origin: 190px 150px;
+    transition:
+      transform 500ms var(--ease),
+      opacity 400ms ease;
+  }
+
+  .seal-disc {
+    fill: var(--rose);
+    stroke: #c18686;
+    stroke-width: 2;
+  }
+
+  .seal-heart {
+    fill: #fff8f0;
+  }
+
+  .envelope:hover .seal,
+  .envelope:focus-visible .seal {
+    transform: translateY(6px) scale(0.82);
+    opacity: 0;
+  }
+
+  .addr {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 13%;
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem);
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+
+  .hint {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.06em;
+    text-transform: lowercase;
+    animation: fade 1.4s 600ms ease both;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px) rotate(-1.5deg);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) rotate(0);
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>
