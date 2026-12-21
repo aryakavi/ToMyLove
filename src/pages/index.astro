@@ -1,41 +1,100 @@
 ---
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
+
+const hearts = Array.from({ length: 9 }, (_, i) => i);
 ---
 
 <Base>
+  <div class="hearts" aria-hidden="true">
+    {
+      hearts.map((i) => (
+        <span class="heart" style={`--i:${i}`}>
+          <svg viewBox="0 0 32 32">
+            <path d="M16 24.5s-7.2-4.6-7.2-9.4a4.1 4.1 0 0 1 7.2-2.7 4.1 4.1 0 0 1 7.2 2.7c0 4.8-7.2 9.4-7.2 9.4Z" />
+          </svg>
+        </span>
+      ))
+    }
+  </div>
+
   <main class="gate">
     <p class="eyebrow hand">sebuah surat kecil</p>
 
     <a class="envelope" href="/home" aria-label={`Buka surat untuk ${site.herName}`}>
-      <svg class="env-svg" viewBox="0 0 380 280" role="img" aria-hidden="true">
-        <!-- envelope body -->
-        <rect x="12" y="70" width="356" height="192" rx="10" class="body" />
+      <div class="env-3d">
+        <svg class="env-svg" viewBox="0 0 380 300" aria-hidden="true">
+          <!-- back panel -->
+          <rect x="14" y="86" width="352" height="174" rx="9" class="back" />
 
-        <!-- inside shadow, only visible when flap lifts -->
-        <rect x="12" y="70" width="356" height="192" rx="10" class="lining" />
+          <!-- flap copy that sits behind the letter, shown once open -->
+          <g class="flap flap-under">
+            <path d="M14 86 L190 196 L366 86 Z" class="flap-face" />
+          </g>
 
-        <!-- folded flap -->
-        <g class="flap">
-          <path d="M12 72 L190 196 L368 72 L368 70 Q368 60 358 60 L22 60 Q12 60 12 70 Z" class="flap-face" />
-        </g>
+          <!-- the letter, slides out from behind -->
+          <g class="letter">
+            <rect x="52" y="96" width="276" height="150" rx="6" class="letter-card" />
+            <text x="190" y="142" text-anchor="middle" class="letter-name">
+              untuk {site.herName}
+            </text>
+            <g class="letter-lines">
+              <rect x="78" y="164" width="224" height="5" rx="2.5" />
+              <rect x="78" y="184" width="196" height="5" rx="2.5" />
+              <rect x="78" y="204" width="212" height="5" rx="2.5" />
+            </g>
+            <path
+              d="M16 22.5s-5-3.2-5-6.5a2.9 2.9 0 0 1 5-1.9 2.9 2.9 0 0 1 5 1.9c0 3.3-5 6.5-5 6.5Z"
+              transform="translate(180,214)"
+              class="letter-heart"
+            />
+          </g>
 
-        <!-- heart seal -->
-        <g class="seal">
-          <circle cx="190" cy="150" r="26" class="seal-disc" />
-          <path
-            d="M190 162s-13-8.4-13-16.8a7.4 7.4 0 0 1 13-4.5 7.4 7.4 0 0 1 13 4.5c0 8.4-13 16.8-13 16.8Z"
-            class="seal-heart"
-          />
-        </g>
-      </svg>
+          <!-- envelope front, hides the letter until it slides up -->
+          <path d="M14 86 L190 196 L366 86 L366 251 Q366 260 357 260 L23 260 Q14 260 14 251 Z" class="front" />
+          <path d="M14 86 L190 196 L366 86" class="crease" />
+          <path d="M14 260 L190 196 L366 260" class="crease crease-bottom" />
 
-      <span class="addr hand">untuk {site.herName}</span>
+          <!-- top flap, folds up on open -->
+          <g class="flap flap-top">
+            <path d="M14 86 L190 196 L366 86 Z" class="flap-face" />
+          </g>
+
+          <!-- wax seal -->
+          <g class="seal">
+            <circle cx="190" cy="168" r="23" class="seal-disc" />
+            <path
+              d="M16 24.5s-7.2-4.6-7.2-9.4a4.1 4.1 0 0 1 7.2-2.7 4.1 4.1 0 0 1 7.2 2.7c0 4.8-7.2 9.4-7.2 9.4Z"
+              transform="translate(172,148)"
+              class="seal-heart"
+            />
+          </g>
+        </svg>
+      </div>
     </a>
 
     <p class="hint">tekan suratnya untuk membuka</p>
   </main>
 </Base>
+
+<script>
+  function setupGate() {
+    const env = document.querySelector<HTMLAnchorElement>('.envelope');
+    if (!env) return;
+
+    const isTouch = window.matchMedia('(hover: none)').matches;
+    if (!isTouch) return;
+
+    env.addEventListener('click', (event) => {
+      if (env.dataset.open === 'true') return;
+      event.preventDefault();
+      env.dataset.open = 'true';
+      env.classList.add('opened');
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupGate);
+</script>
 
 <style>
   .gate {
@@ -45,83 +104,170 @@ import { site } from '../data/site';
     display: grid;
     place-content: center;
     justify-items: center;
-    gap: clamp(1.25rem, 4vw, 2.25rem);
+    gap: clamp(1rem, 3vw, 1.75rem);
     padding: 2rem 1.25rem 3rem;
     text-align: center;
   }
 
   .eyebrow {
+    margin-bottom: 0.5rem;
     font-size: clamp(1.35rem, 1rem + 1.4vw, 1.9rem);
     color: var(--rose-deep);
-    letter-spacing: 0.01em;
+    animation: fade-down 900ms 120ms var(--ease) both;
+  }
+
+  /* ---------- drifting hearts ---------- */
+  .hearts {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .heart {
+    position: absolute;
+    bottom: -4rem;
+    left: calc(8% + (var(--i) * 10%));
+    width: calc(0.75rem + (var(--i) % 3) * 0.5rem);
+    opacity: 0;
+    animation: drift calc(14s + var(--i) * 1.7s) linear infinite;
+    animation-delay: calc(var(--i) * -2.3s);
+  }
+
+  .heart svg path {
+    fill: var(--rose);
+    opacity: 0.45;
   }
 
   /* ---------- envelope ---------- */
   .envelope {
-    position: relative;
     display: block;
-    width: min(86vw, 26rem);
-    perspective: 1000px;
-    animation: rise 900ms var(--ease) both;
+    width: min(84vw, 25rem);
+    animation: rise 900ms 200ms var(--ease) both;
+  }
+
+  .env-3d {
+    perspective: 1100px;
+    animation: bob 6.5s ease-in-out infinite;
     transition: transform 300ms var(--ease);
   }
 
-  .envelope:hover,
-  .envelope:focus-visible {
-    transform: translateY(-6px);
+  .envelope:hover .env-3d {
+    transform: translateY(-4px) scale(1.015);
   }
 
   .envelope:focus-visible {
     outline: 2px dashed var(--rose-deep);
-    outline-offset: 14px;
-    border-radius: 12px;
+    outline-offset: 16px;
+    border-radius: 14px;
   }
 
   .env-svg {
     width: 100%;
     height: auto;
-    filter: drop-shadow(0 18px 24px rgba(58, 50, 48, 0.18));
+    overflow: visible;
+    filter: drop-shadow(0 20px 26px rgba(58, 50, 48, 0.16));
   }
 
-  .body {
-    fill: var(--cream-deep);
-    stroke: #d8c3a9;
+  .back {
+    fill: #e9d6bc;
+  }
+
+  .letter {
+    transform-box: view-box;
+    transform-origin: 190px 240px;
+    transition: transform 750ms 120ms var(--ease);
+  }
+
+  .letter-card {
+    fill: #fffdf8;
+    stroke: #e6d5bd;
     stroke-width: 2;
   }
 
-  .lining {
-    fill: #efe0cc;
+  .letter-name {
+    font-family: var(--font-hand);
+    font-size: 34px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+
+  .letter-sub {
+    font-family: var(--font-hand);
+    font-size: 21px;
+    fill: var(--ink-soft);
+  }
+
+  .letter-lines rect {
+    fill: #e3d3bd;
+    opacity: 0.75;
+  }
+
+  .letter-heart {
+    fill: var(--rose);
+    opacity: 0.9;
+  }
+
+  .front {
+    fill: #f6e7d2;
+    stroke: #d8c3a9;
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .crease {
+    fill: none;
+    stroke: #ddc9ae;
+    stroke-width: 1.5;
+    opacity: 0.7;
+  }
+
+  .crease-bottom {
+    opacity: 0.28;
   }
 
   .flap {
     transform-box: view-box;
-    transform-origin: 190px 62px;
-    transform-style: preserve-3d;
-    transition: transform 700ms var(--ease);
+    transform-origin: 190px 86px;
+    transition:
+      transform 850ms var(--ease),
+      opacity 200ms 340ms ease;
+  }
+
+  /* closed: only the flap in front is visible */
+  .flap-top {
+    opacity: 1;
+  }
+
+  .flap-under {
+    opacity: 0;
+  }
+
+  /* slightly deeper tone = the inside face of the flap */
+  .flap-under .flap-face {
+    fill: #ecdac2;
   }
 
   .flap-face {
-    fill: #f2e3cf;
+    fill: #f3e5d3;
     stroke: #d8c3a9;
     stroke-width: 2;
-  }
-
-  .envelope:hover .flap,
-  .envelope:focus-visible .flap {
-    transform: rotateX(-158deg);
+    stroke-linejoin: round;
   }
 
   .seal {
     transform-box: view-box;
-    transform-origin: 190px 150px;
+    transform-origin: 190px 168px;
     transition:
-      transform 500ms var(--ease),
-      opacity 400ms ease;
+      transform 520ms var(--ease),
+      opacity 420ms ease;
+    animation: seal-pulse 3.4s ease-in-out infinite;
   }
 
   .seal-disc {
     fill: var(--rose);
-    stroke: #c18686;
+    stroke: #bd8282;
     stroke-width: 2;
   }
 
@@ -129,33 +275,52 @@ import { site } from '../data/site';
     fill: #fff8f0;
   }
 
-  .envelope:hover .seal,
-  .envelope:focus-visible .seal {
-    transform: translateY(6px) scale(0.82);
+  /* ---------- open state ---------- */
+  .envelope:hover .flap,
+  .envelope:focus-visible .flap,
+  .envelope.opened .flap {
+    transform: translateY(-6px) rotateX(-103deg);
+  }
+
+  /* mid-rotation swap, both are edge-on there so it reads as one flap */
+  .envelope:hover .flap-top,
+  .envelope:focus-visible .flap-top,
+  .envelope.opened .flap-top {
     opacity: 0;
   }
 
-  .addr {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 13%;
-    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem);
-    color: var(--ink);
-    letter-spacing: 0.01em;
+  .envelope:hover .flap-under,
+  .envelope:focus-visible .flap-under,
+  .envelope.opened .flap-under {
+    opacity: 1;
+  }
+
+  .envelope:hover .letter,
+  .envelope:focus-visible .letter,
+  .envelope.opened .letter {
+    transform: translateY(-112px);
+  }
+
+  .envelope:hover .seal,
+  .envelope:focus-visible .seal,
+  .envelope.opened .seal {
+    transform: translateY(8px) scale(0.7);
+    opacity: 0;
+    animation: none;
   }
 
   .hint {
     font-size: 0.85rem;
     color: var(--ink-soft);
     letter-spacing: 0.06em;
-    text-transform: lowercase;
-    animation: fade 1.4s 600ms ease both;
+    animation: fade-up 1s 900ms var(--ease) both;
   }
 
+  /* ---------- keyframes ---------- */
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(22px) rotate(-1.5deg);
+      transform: translateY(26px) rotate(-1.5deg);
     }
     to {
       opacity: 1;
@@ -163,12 +328,62 @@ import { site } from '../data/site';
     }
   }
 
-  @keyframes fade {
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-7px);
+    }
+  }
+
+  @keyframes seal-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.06);
+    }
+  }
+
+  @keyframes drift {
+    0% {
+      opacity: 0;
+      transform: translateY(0) rotate(0);
+    }
+    12% {
+      opacity: 0.9;
+    }
+    88% {
+      opacity: 0.5;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-108dvh) translateX(2.5rem) rotate(22deg);
+    }
+  }
+
+  @keyframes fade-down {
     from {
       opacity: 0;
+      transform: translateY(-10px);
     }
     to {
       opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
     }
   }
 </style>
